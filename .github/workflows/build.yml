@@ -28,6 +28,10 @@ jobs:
 
       - name: TypeScript check
         run: npm run typecheck
+      - name: Backend tests with coverage
+        run: npm run test:backend:coverage
+      - name: Verify backend LCOV report
+        run: test -s coverage/backend/lcov.info
       - name: Cache SonarQube packages
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
@@ -43,3 +47,4 @@ jobs:
           args: >
             -Dsonar.organization=sairali7037
             -Dsonar.projectKey=SairAli7037_nightwatch-self-healing-agent
+            -Dsonar.javascript.lcov.reportPaths=coverage/backend/lcov.info

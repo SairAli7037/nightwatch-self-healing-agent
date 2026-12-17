@@ -4,6 +4,7 @@
 !.omega/framework/
 node_modules/
 dist/
+/coverage/
 .env
 # Python
 venv/

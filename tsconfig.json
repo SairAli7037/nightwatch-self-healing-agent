@@ -16,6 +16,7 @@
     "skills.ts",
     "scripts/**/*.ts",
     "backend/src/**/*.ts",
-    "backend/test/**/*.ts"
+    "backend/test/**/*.ts",
+    "vitest.config.ts"
   ]
 }
