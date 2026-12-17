@@ -112,7 +112,107 @@ function toPublicIssue(issue: GitHubIssueRecord): PublicGitHubIssue {
 }
 
 function hasNextPage(linkHeader: string | number | undefined): boolean {
-  return typeof linkHeader === "string" && /<[^>]+>\s*;\s*rel="next"/.test(linkHeader);
+  if (typeof linkHeader !== "string" || linkHeader.length === 0) return false;
+
+  let entryStart = 0;
+  let insideAngleBrackets = false;
+  let insideQuotedValue = false;
+  let escaped = false;
+
+  for (let index = 0; index < linkHeader.length; index += 1) {
+    const character = linkHeader[index];
+
+    if (insideAngleBrackets) {
+      if (character === ">") insideAngleBrackets = false;
+      continue;
+    }
+    if (insideQuotedValue) {
+      if (escaped) {
+        escaped = false;
+      } else if (character === "\\") {
+        escaped = true;
+      } else if (character === "\"") {
+        insideQuotedValue = false;
+      }
+      continue;
+    }
+    if (character === "<") {
+      insideAngleBrackets = true;
+    } else if (character === "\"") {
+      insideQuotedValue = true;
+    } else if (character === ",") {
+      if (linkEntryHasNext(linkHeader, entryStart, index)) return true;
+      entryStart = index + 1;
+    }
+  }
+
+  return !insideAngleBrackets && !insideQuotedValue && linkEntryHasNext(linkHeader, entryStart, linkHeader.length);
+}
+
+function linkEntryHasNext(value: string, start: number, end: number): boolean {
+  const openingBracket = value.indexOf("<", start);
+  if (openingBracket < 0 || openingBracket >= end) return false;
+  const closingBracket = value.indexOf(">", openingBracket + 1);
+  if (closingBracket < 0 || closingBracket >= end) return false;
+
+  let index = closingBracket + 1;
+  while (index < end) {
+    while (index < end && (value[index] === ";" || isWhitespace(value[index]))) index += 1;
+    if (index >= end) return false;
+
+    const nameStart = index;
+    while (index < end && value[index] !== "=" && value[index] !== ";") index += 1;
+    const name = value.slice(nameStart, index).trim().toLowerCase();
+    if (index >= end || value[index] !== "=") {
+      while (index < end && value[index] !== ";") index += 1;
+      continue;
+    }
+
+    index += 1;
+    while (index < end && isWhitespace(value[index])) index += 1;
+    let parameterValue = "";
+    if (value[index] === "\"") {
+      index += 1;
+      const valueStart = index;
+      let escaped = false;
+      while (index < end) {
+        if (escaped) {
+          escaped = false;
+        } else if (value[index] === "\\") {
+          escaped = true;
+        } else if (value[index] === "\"") {
+          break;
+        }
+        index += 1;
+      }
+      if (index >= end) return false;
+      parameterValue = value.slice(valueStart, index);
+      index += 1;
+      while (index < end && value[index] !== ";") index += 1;
+    } else {
+      const valueStart = index;
+      while (index < end && value[index] !== ";") index += 1;
+      parameterValue = value.slice(valueStart, index).trim();
+    }
+
+    if (name === "rel" && hasNextRelation(parameterValue)) return true;
+  }
+
+  return false;
+}
+
+function hasNextRelation(value: string): boolean {
+  let tokenStart = 0;
+  for (let index = 0; index <= value.length; index += 1) {
+    if (index < value.length && !isWhitespace(value[index])) continue;
+    if (value.slice(tokenStart, index).toLowerCase() === "next") return true;
+    tokenStart = index + 1;
+  }
+  return false;
+}
+
+function isWhitespace(character: string | undefined): boolean {
+  return character === " " || character === "\t" || character === "\r" || character === "\n";
 }
 
 function classifyGitHubError(error: unknown): GitHubIssuesError {

@@ -111,6 +111,24 @@ describe("GET /api/issues", () => {
     expect(invalid.status).toBe(400);
   });
 
+  it("treats absent, non-string, malformed, and non-next Link headers as having no next page", async () => {
+    const linkHeaders: Array<string | number | undefined> = [
+      undefined,
+      123,
+      "not a Link header",
+      '<https://api.github.com/repos/o/r/issues?page=2; rel="next"',
+      '<https://api.github.com/repos/o/r/issues?page=1>; rel="prev"'
+    ];
+
+    for (const link of linkHeaders) {
+      const client = clientFor({ data: [issue()], headers: { link } });
+      const response = await request(makeApp(client)).get("/api/issues");
+
+      expect(response.status).toBe(200);
+      expect(response.body.pagination.hasMore).toBe(false);
+    }
+  });
+
   it("maps authentication failures without returning upstream details", async () => {
     const client: GitHubIssuesClient = {
       listForRepo: vi.fn().mockRejectedValue({
