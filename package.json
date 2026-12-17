@@ -4,6 +4,9 @@
   "type": "module",
   "scripts": {
     "start": "tsx quickstart.ts",
+    "backend:dev": "tsx watch backend/src/server.ts",
+    "backend:start": "tsx backend/src/server.ts",
+    "test:backend": "vitest run backend/test",
     "typecheck": "tsc --noEmit",
     "validate": "omega validate --spec omega.agent.json --json",
     "workflow": "omega workflow run omega.workflow.json --input \"hello\" --json",
@@ -12,11 +15,20 @@
     "prepack": "npm run check:scaffold"
   },
   "dependencies": {
-    "@future-agi/omega-core": "1.4.2"
+    "@future-agi/omega-core": "1.4.2",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^22.15.21",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2",
     "tsx": "^4.19.4",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
   }
 }
