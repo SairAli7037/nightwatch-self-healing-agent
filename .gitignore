@@ -1,0 +1,24 @@
+.omega/*
+!.omega/first-run.json
+!.omega/first-run-evidence.json
+!.omega/framework/
+node_modules/
+dist/
+.env
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+# Local environment files
+.env.*
+!.env.example
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Omega local runtime state
+.omega/
