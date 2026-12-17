@@ -47,4 +47,8 @@ jobs:
           args: >
             -Dsonar.organization=sairali7037
             -Dsonar.projectKey=SairAli7037_nightwatch-self-healing-agent
+            -Dsonar.sources=backend/src,quickstart.ts,tools.ts,skills.ts,scripts/check-scaffold.ts,vitest.config.ts
+            -Dsonar.tests=backend/test
+            -Dsonar.test.inclusions=backend/test/**/*.test.ts
+            -Dsonar.coverage.exclusions=quickstart.ts,tools.ts,skills.ts,scripts/check-scaffold.ts,vitest.config.ts
             -Dsonar.javascript.lcov.reportPaths=coverage/backend/lcov.info
